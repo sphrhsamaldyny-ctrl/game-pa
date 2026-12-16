@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کد نویسی سپهر</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #e9f0f7;
+    --surface: #ffffff;
+    --ink: #10203a;
+    --muted: #5a6b85;
+    --line: #c9d6e6;
+    --primary: #3347c9;
+    --primary-ink: #ffffff;
+    --gold: #f2b134;
+    --gold-ink: #2a1c00;
+    --editor: #f8fafd;
+    --gutter: #e6edf6;
+    --danger: #b3261e;
+    --warn: #8a5a00;
+    --fs: 14px;
+    --lh: 22px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0a1020;
+      --surface: #121b33;
+      --ink: #e7edf9;
+      --muted: #8fa0bf;
+      --line: #25314f;
+      --primary: #8ea2ff;
+      --primary-ink: #0a1230;
+      --gold: #f5be4d;
+      --gold-ink: #2a1c00;
+      --editor: #0c1429;
+      --gutter: #0f1932;
+      --danger: #ff8a80;
+      --warn: #f5be4d;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a1020;
+    --surface: #121b33;
+    --ink: #e7edf9;
+    --muted: #8fa0bf;
+    --line: #25314f;
+    --primary: #8ea2ff;
+    --primary-ink: #0a1230;
+    --gold: #f5be4d;
+    --gold-ink: #2a1c00;
+    --editor: #0c1429;
+    --gutter: #0f1932;
+    --danger: #ff8a80;
+    --warn: #f5be4d;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Tahoma, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+  }
+  #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .btn {
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); }
+  .btn.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+  .btn.run { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); font-weight: bold; }
+  .btn.icon { padding: 7px 11px; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 1px;
+  }
+
+  /* نوار بالا */
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 1.05rem;
+    margin-inline-end: auto;
+    min-width: 0;
+  }
+  .brand svg { flex: none; }
+  .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  #menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline-end: 12px;
+    z-index: 40;
+    min-width: 220px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  }
+  #menu[hidden] { display: none; }
+  #menu button {
+    display: block;
+    width: 100%;
+    text-align: start;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+  }
+  #menu button:hover { background: var(--bg); }
+
+  /* چیدمان */
+  .layout { flex: 1; display: flex; min-height: 0; position: relative; }
+  aside {
+    width: 260px;
+    flex: none;
+    background: var(--surface);
+    border-inline-end: 1px solid var(--line);
+    overflow: auto;
+    padding: 12px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 8px;
+    font-weight: bold;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  .sec-head .btn { padding: 3px 10px; font-size: .85rem; }
+  .list { margin-bottom: 18px; }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 2px 2px 6px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+  }
+  .item.active { background: var(--bg); border-color: var(--line); }
+  .item .name {
+    flex: 1;
+    min-width: 0;
+    text-align: start;
+    border: 0;
+    background: transparent;
+    padding: 8px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: auto;
+  }
+  .item .mini {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 8px;
+    border-radius: 6px;
+  }
+  .item .mini:hover { color: var(--ink); background: var(--line); }
+  .backdrop { display: none; }
+  .drawer-close { display: none; }
+
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tabs { display: none; }
+  .panes { flex: 1; display: flex; min-height: 0; }
+  .editorPane, .outPane { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  .outPane { background: var(--surface); border-inline-start: 1px solid var(--line); }
+
+  .projbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 12px;
+    background: var(--surface);
+    font-size: .85rem;
+    color: var(--muted);
+  }
+  .projbar b { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .filebar {
+    display: flex;
+    overflow-x: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    direction: ltr;
+  }
+  .ftab {
+    flex: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    padding: 8px 14px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .ftab.active { color: var(--ink); border-bottom-color: var(--gold); background: var(--bg); }
+
+  .editor {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    direction: ltr;
+    background: var(--editor);
+  }
+  .gutter {
+    width: 50px;
+    flex: none;
+    overflow: hidden;
+    background: var(--gutter);
+    color: var(--muted);
+    text-align: right;
+    padding: 10px 8px 40px 0;
+    font: var(--fs)/var(--lh) Consolas, Menlo, monospace;
+    white-space: pre;
+    user-select: none;
+  }
+  #code {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    resize: none;
+    background: transparent;
+    color: var(--ink);
+    font: var(--fs)/var(--lh) Consolas, Menlo, monospace;
+    padding: 10px 12px;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 2;
+    direction: ltr;
+    text-align: left;
+  }
+  #code:focus-visible { outline: none; }
+
+  .outHead {
+    padding: 8px 12px;
+    font-size: .85rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .outHead button { border: 0; background: transparent; color: var(--primary); padding: 0 4px; }
+  #frame { flex: 1; width: 100%; border: 0; background: #ffffff; min-height: 0; }
+  #console {
+    height: 34%;
+    overflow: auto;
+    direction: ltr;
+    text-align: left;
+    font: 13px/1.6 Consolas, Menlo, monospace;
+    background: var(--editor);
+    border-top: 1px solid var(--line);
+    padding: 6px 10px;
+  }
+  #console .line { white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
+  #console .error { color: var(--danger); }
+  #console .warn { color: var(--warn); }
+  #console .hint { color: var(--muted); direction: rtl; text-align: right; }
+
+  /* صفحه قفل */
+  #lock {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #lock[hidden] { display: none; }
+  .lockbox {
+    width: 100%;
+    max-width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+  }
+  .lockbox h2 { margin: 8px 0 4px; }
+  .lockbox p { margin: 0 0 14px; color: var(--muted); }
+  .lockbox input {
+    width: 100%;
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    text-align: center;
+    direction: ltr;
+    margin-bottom: 12px;
+    letter-spacing: .2em;
+  }
+  .lockbox .btn { width: 100%; padding: 10px; }
+  #lockErr { color: var(--danger); min-height: 1.6em; margin-top: 8px; font-size: .9rem; }
+  .lockbox small { display: block; margin-top: 10px; color: var(--muted); line-height: 1.7; font-size: .8rem; }
+
+  /* پنجره گفتگو */
+  #modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(5, 10, 25, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  #modal[hidden] { display: none; }
+  #modal .box {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  #modal h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  #modal p { margin: 0 0 12px; color: var(--muted); }
+  #modal input {
+    width: 100%;
+    font: inherit;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  #modal .row { display: flex; gap: 8px; justify-content: flex-start; }
+
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 10px 16px;
+    border-radius: 10px;
+    z-index: 80;
+    max-width: 90vw;
+    font-size: .9rem;
+  }
+  #toast[hidden] { display: none; }
+
+  /* موبایل و صفحه‌های باریک */
+  @media (max-width: 860px) {
+    :root { --fs: 16px; --lh: 24px; }
+    aside {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      z-index: 30;
+      width: min(300px, 86vw);
+      transform: translateX(100%);
+      transition: transform .2s;
+      box-shadow: 0 0 24px rgba(0, 0, 0, .25);
+    }
+    aside.open { transform: translateX(0); }
+    .backdrop.show {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(5, 10, 25, .45);
+    }
+    .drawer-close { display: inline-block; }
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs button {
+      flex: 1;
+      padding: 10px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tabs button.active { color: var(--ink); border-bottom-color: var(--gold); font-weight: bold; }
+    body[data-tab="code"] .outPane { display: none; }
+    body[data-tab="out"] .editorPane { display: none; }
+    .outPane { border-inline-start: 0; }
+    .btn .lbl { display: none; }
+  }
+</style>
+</head>
+<body data-tab="code">
+<div id="app">
+  <header class="top">
+    <button class="btn icon" id="menuToggleSide" aria-label="پروژه‌ها و فایل‌ها">☰</button>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="9" fill="none" stroke="var(--primary)" stroke-width="2.4"/>
+        <ellipse cx="16" cy="16" rx="14" ry="5" fill="none" stroke="var(--gold)" stroke-width="2" transform="rotate(-22 16 16)"/>
+        <circle cx="24.5" cy="8" r="1.8" fill="var(--gold)"/>
+      </svg>
+      <span>کد نویسی سپهر</span>
+    </div>
+    <button class="btn run" id="runBtn" title="اجرا (Ctrl+Enter)">▶ <span class="lbl">اجرا</span></button>
+    <button class="btn icon" id="moreBtn" aria-label="منو" aria-haspopup="true">⋯</button>
+    <div id="menu" hidden>
+      <button data-act="save">ذخیره الآن</button>
+      <button data-act="dlfile">دانلود فایل فعلی</button>
+      <button data-act="dlproj">دانلود پروژه (ZIP)</button>
+      <button data-act="upload">آپلود فایل یا پروژه</button>
+      <button data-act="theme">تغییر تم تیره / روشن</button>
+      <button data-act="sync">بارگذاری آخرین تغییرات</button>
+      <button data-act="lock">قفل کردن برنامه</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="side">
+      <div class="sec-head">
+        <span>پروژه‌ها</span>
+        <span>
+          <button class="btn" id="newProject">+ جدید</button>
+          <button class="btn drawer-close" id="closeSide" aria-label="بستن">✕</button>
+        </span>
+      </div>
+      <div class="list" id="projectList"></div>
+      <div class="sec-head">
+        <span>فایل‌های پروژه</span>
+        <button class="btn" id="newFile">+ فایل</button>
+      </div>
+      <div class="list" id="fileList"></div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <section class="work">
+      <nav class="tabs">
+        <button id="tabCode" class="active">ویرایشگر</button>
+        <button id="tabOut">خروجی</button>
+      </nav>
+      <div class="panes">
+        <div class="editorPane">
+          <div class="projbar"><b id="projName"></b><span id="status"></span></div>
+          <div class="filebar" id="fileTabs"></div>
+          <div class="editor">
+            <div class="gutter" id="gutter">1</div>
+            <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="ویرایشگر کد"></textarea>
+          </div>
+        </div>
+        <div class="outPane">
+          <div class="outHead"><span>خروجی</span><button id="clearConsole">پاک کردن کنسول</button></div>
+          <iframe id="frame" title="خروجی برنامه" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-downloads"></iframe>
+          <div id="console"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<input type="file" id="fileInput" multiple hidden>
+
+<div id="modal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <p id="mText" hidden></p>
+    <input id="mInput" type="text">
+    <div class="row">
+      <button class="btn primary" id="mOk">تأیید</button>
+      <button class="btn" id="mCancel">انصراف</button>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<div id="lock">
+  <div class="lockbox">
+    <svg width="56" height="56" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="9" fill="none" stroke="var(--primary)" stroke-width="2.4"/>
+      <ellipse cx="16" cy="16" rx="14" ry="5" fill="none" stroke="var(--gold)" stroke-width="2" transform="rotate(-22 16 16)"/>
+      <circle cx="24.5" cy="8" r="1.8" fill="var(--gold)"/>
+    </svg>
+    <h2>کد نویسی سپهر</h2>
+    <p>برای ورود، رمز را وارد کنید</p>
+    <input id="lockInput" type="password" autocomplete="off" aria-label="رمز">
+    <button class="btn primary" id="lockBtn">ورود</button>
+    <div id="lockErr" role="alert"></div>
+    <small>پروژه‌ها در فضای مشترک برنامه ذخیره می‌شوند و با همین رمز روی دستگاه‌های دیگر هم باز می‌شوند. هر کس برنامه و رمز را داشته باشد، پروژه‌ها را می‌بیند.</small>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'sepehr-code-v2';
+  var state = { projects: [], deleted: {}, currentId: null, currentFile: null, theme: 'auto' };
+
+  function $(s) { return document.querySelector(s); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+
+  /* ---------- ذخیره‌سازی ---------- */
+  // داخل Claude: پروژه‌ها در فضای مشترک برنامه ذخیره می‌شوند و با رمز روی هر دستگاه دیگر هم در دسترس‌اند.
+  // خارج از Claude: فقط روی همان مرورگر ذخیره می‌شوند.
+  var PASSWORD = '123';
+  var OLD_KEY = 'sepehr-code-v1';
+  var PREF_KEY = 'sepehr-prefs-v1';
+  var started = false, ready = false, blockSave = false;
+  var persistWarned = false;
+  var saveTimer = null;
+
+  async function sget(k, shared) {
+    if (window.storage) {
+      try {
+        var r = await window.storage.get(k, shared);
+        return { ok: true, value: r && r.value != null ? r.value : null };
+      } catch (e) {
+        return { ok: !(e && e.code === 'read_failed'), value: null };
+      }
+    }
+    try { return { ok: true, value: window.localStorage.getItem(k) }; }
+    catch (e) { return { ok: true, value: null }; }
+  }
+  async function sset(k, v, shared) {
+    if (window.storage) {
+      try { var r = await window.storage.set(k, v, shared); return !!r; } catch (e) { return false; }
+    }
+    try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; }
+  }
+
+  function setStatus(t) { $('#status').textContent = t; }
+  function schedulePersist() {
+    clearTimeout(saveTimer);
+    setStatus('در حال ذخیره…');
+    saveTimer = setTimeout(persist, 500);
+  }
+
+  // ترکیب نسخه‌ی ذخیره‌شده با نسخه‌ی این دستگاه؛ برای هر پروژه، تازه‌ترین تغییر برنده است
+  function mergeRemote(remote) {
+    if (!remote || !Array.isArray(remote.projects)) return;
+    var dead = {};
+    [remote.deleted || {}, state.deleted || {}].forEach(function (d) {
+      Object.keys(d).forEach(function (id) { dead[id] = Math.max(dead[id] || 0, d[id]); });
+    });
+    var map = {}, order = [];
+    remote.projects.concat(state.projects).forEach(function (p) {
+      if (!map[p.id]) order.push(p.id);
+      if (!map[p.id] || (p.updated || 0) >= (map[p.id].updated || 0)) map[p.id] = p;
+    });
+    var list = order.map(function (id) { return map[id]; }).filter(function (p) {
+      return !(dead[p.id] && dead[p.id] >= (p.updated || 0));
+    });
+    state.deleted = dead;
+    state.projects = list.length ? list : [blankProject('پروژه جدید')];
+  }
+
+  function fixSelection() {
+    if (!curProject()) state.currentId = state.projects[0].id;
+    if (!curFile()) {
+      state.currentFile = firstFileName(curProject());
+      renderAll();
+    } else {
+      renderSide();
+      renderTabs();
+    }
+  }
+
+  async function persist() {
+    clearTimeout(saveTimer);
+    if (!ready) return;
+    if (blockSave) { setStatus('ذخیره غیرفعال است'); return; }
+    var r = await sget(KEY, true);
+    if (!r.ok) {
+      blockSave = true;
+      setStatus('خطا در خواندن');
+      toast('خواندن اطلاعات ناموفق بود؛ برای جلوگیری از پاک شدن پروژه‌ها، ذخیره متوقف شد. برنامه را دوباره باز کنید.');
+      return;
+    }
+    if (r.value) {
+      try { mergeRemote(JSON.parse(r.value)); fixSelection(); } catch (e) {}
+    }
+    var ok = await sset(KEY, JSON.stringify({ v: 1, projects: state.projects, deleted: state.deleted }), true);
+    await sset(PREF_KEY, JSON.stringify({ currentId: state.currentId, currentFile: state.currentFile, theme: state.theme }), false);
+    if (ok) {
+      setStatus(window.storage ? 'ذخیره و همگام شد ✓' : 'ذخیره شد ✓');
+    } else {
+      setStatus('ذخیره دائمی ممکن نیست');
+      if (!persistWarned) {
+        persistWarned = true;
+        toast('ذخیره‌سازی دائمی در این محیط فعال نیست؛ از «دانلود پروژه» استفاده کنید.');
+      }
+    }
+  }
+
+  async function syncNow() {
+    var r = await sget(KEY, true);
+    if (!r.ok) { toast('خواندن اطلاعات ناموفق بود.'); return; }
+    if (r.value) { try { mergeRemote(JSON.parse(r.value)); } catch (e) {} }
+    if (!curProject()) state.currentId = state.projects[0].id;
+    if (!curFile()) state.currentFile = firstFileName(curProject());
+    renderAll();
+    await persist();
+    toast('آخرین تغییرات بارگذاری شد.');
+  }
+
+  /* ---------- پروژه‌های نمونه ---------- */
+  function sampleProject() {
+    var html = [
+      '<!DOCTYPE html>',
+      '<html lang="fa" dir="rtl">',
+      '<head>',
+      '<meta charset="UTF-8">',
+      '<title>سلام سپهر</title>',
+      '<link rel="stylesheet" href="style.css">',
+      '</head>',
+      '<body>',
+      '  <h1>سلام از کد نویسی سپهر</h1>',
+      '  <p>این یک پروژه نمونه است. کدها را تغییر بده و دکمه اجرا را بزن.</p>',
+      '  <button id="btn">اعداد اول تا ۵۰</button>',
+      '  <p id="out"></p>',
+      '  <script src="script.js"><\/script>',
+      '</body>',
+      '</html>',
+      ''
+    ].join('\n');
+    var css = [
+      'body { font-family: Tahoma, sans-serif; padding: 24px; background: #eef3ff; color: #14213d; }',
+      'h1 { color: #3347c9; }',
+      'button { padding: 8px 16px; border: 0; border-radius: 8px; background: #3347c9; color: #fff; font: inherit; }',
+      '#out { margin-top: 16px; font-size: 1.1rem; }',
+      ''
+    ].join('\n');
+    var js = [
+      'function sieve(n) {',
+      '  var isPrime = [];',
+      '  for (var i = 0; i <= n; i++) isPrime.push(i > 1);',
+      '  for (var p = 2; p * p <= n; p++) {',
+      '    if (isPrime[p]) {',
+      '      for (var j = p * p; j <= n; j += p) isPrime[j] = false;',
+      '    }',
+      '  }',
+      '  var result = [];',
+      '  for (var k = 2; k <= n; k++) if (isPrime[k]) result.push(k);',
+      '  return result;',
+      '}',
+      '',
+      "document.getElementById('btn').addEventListener('click', function () {",
+      '  var primes = sieve(50);',
+      "  document.getElementById('out').textContent = primes.join('، ');",
+      "  console.log('اعداد اول:', primes);",
+      '});',
+      ''
+    ].join('\n');
+    return {
+      id: uid(),
+      name: 'پروژه اول من',
+      updated: Date.now(),
+      files: [
+        { name: 'index.html', content: html },
+        { name: 'style.css', content: css },
+        { name: 'script.js', content: js }
+      ]
+    };
+  }
+  function blankProject(name) {
+    var html = [
+      '<!DOCTYPE html>',
+      '<html lang="fa" dir="rtl">',
+      '<head>',
+      '<meta charset="UTF-8">',
+      '<title>' + name.replace(/[<>&]/g, '') + '</title>',
+      '</head>',
+      '<body>',
+      '  ',
+      '</body>',
+      '</html>',
+      ''
+    ].join('\n');
+    return { id: uid(), name: name, updated: Date.now(), files: [{ name: 'index.html', content: html }] };
+  }
+
+  /* ---------- دسترسی‌های کمکی ---------- */
+  function curProject() {
+    for (var i = 0; i < state.projects.length; i++) if (state.projects[i].id === state.currentId) return state.projects[i];
+    return null;
+  }
+  function curFile() {
+    var p = curProject();
+    if (!p) return null;
+    for (var i = 0; i < p.files.length; i++) if (p.files[i].name === state.currentFile) return p.files[i];
+    return null;
+  }
+  function uniqueName(p, name) {
+    var names = p.files.map(function (f) { return f.name; });
+    if (names.indexOf(name) < 0) return name;
+    var dot = name.lastIndexOf('.');
+    var base = dot > 0 ? name.slice(0, dot) : name;
+    var ext = dot > 0 ? name.slice(dot) : '';
+    var n = 2;
+    while (names.indexOf(base + ' (' + n + ')' + ext) >= 0) n++;
+    return base + ' (' + n + ')' + ext;
+  }
+  function firstFileName(p) {
+    var h = p.files.filter(function (f) { return f.name === 'index.html'; })[0] ||
+            p.files.filter(function (f) { return /\.html?$/i.test(f.name); })[0] ||
+            p.files[0];
+    return h ? h.name : null;
+  }
+
+  /* ---------- اعلان و پنجره گفتگو ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+  function dialog(opts) {
+    return new Promise(function (resolve) {
+      var m = $('#modal'), input = $('#mInput'), text = $('#mText');
+      $('#mTitle').textContent = opts.title;
+      text.hidden = !opts.text;
+      text.textContent = opts.text || '';
+      input.hidden = !opts.input;
+      input.value = opts.value || '';
+      $('#mOk').textContent = opts.okLabel || 'تأیید';
+      m.hidden = false;
+      if (opts.input) { input.focus(); input.select(); } else { $('#mOk').focus(); }
+      function done(v) {
+        m.hidden = true;
+        $('#mOk').onclick = $('#mCancel').onclick = input.onkeydown = null;
+        resolve(v);
+      }
+      $('#mOk').onclick = function () { done(opts.input ? input.value.trim() : true); };
+      $('#mCancel').onclick = function () { done(opts.input ? null : false); };
+      input.onkeydown = function (e) {
+        if (e.key === 'Enter') $('#mOk').click();
+        if (e.key === 'Escape') $('#mCancel').click();
+      };
+    });
+  }
+
+  /* ---------- نمایش ---------- */
+  function renderSide() {
+    var pl = $('#projectList'), fl = $('#fileList');
+    pl.innerHTML = '';
+    fl.innerHTML = '';
+    state.projects.forEach(function (p) {
+      var row = el('div', 'item' + (p.id === state.currentId ? ' active' : ''));
+      var name = el('button', 'name', p.name);
+      name.onclick = function () { selectProject(p.id); closeSide(); };
+      var ren = el('button', 'mini', '✎'); ren.title = 'تغییر نام'; ren.setAttribute('aria-label', 'تغییر نام پروژه');
+      ren.onclick = function () { renameProject(p); };
+      var del = el('button', 'mini', '✕'); del.title = 'حذف'; del.setAttribute('aria-label', 'حذف پروژه');
+      del.onclick = function () { deleteProject(p); };
+      row.appendChild(name); row.appendChild(ren); row.appendChild(del);
+      pl.appendChild(row);
+    });
+    var p = curProject();
+    if (p) {
+      p.files.forEach(function (f) {
+        var row = el('div', 'item' + (f.name === state.currentFile ? ' active' : ''));
+        var name = el('button', 'name', f.name);
+        name.onclick = function () { selectFile(f.name); closeSide(); };
+        var ren = el('button', 'mini', '✎'); ren.title = 'تغییر نام'; ren.setAttribute('aria-label', 'تغییر نام فایل');
+        ren.onclick = function () { renameFile(f); };
+        var del = el('button', 'mini', '✕'); del.title = 'حذف'; del.setAttribute('aria-label', 'حذف فایل');
+        del.onclick = function () { deleteFile(f); };
+        row.appendChild(name); row.appendChild(ren); row.appendChild(del);
+        fl.appendChild(row);
+      });
+    }
+  }
+  function renderTabs() {
+    var tabs = $('#fileTabs');
+    tabs.innerHTML = '';
+    var p = curProject();
+    $('#projName').textContent = p ? p.name : '';
+    if (!p) return;
+    p.files.forEach(function (f) {
+      var b = el('button', 'ftab' + (f.name === state.currentFile ? ' active' : ''), f.name);
+      b.onclick = function () { selectFile(f.name); };
+      tabs.appendChild(b);
+    });
+  }
+  function updateGutter() {
+    var n = $('#code').value.split('\n').length;
+    var out = new Array(n);
+    for (var i = 0; i < n; i++) out[i] = i + 1;
+    $('#gutter').textContent = out.join('\n');
+    $('#gutter').scrollTop = $('#code').scrollTop;
+  }
+  function renderEditor() {
+    var f = curFile(), ta = $('#code');
+    ta.value = f ? f.content : '';
+    ta.disabled = !f;
+    ta.scrollTop = 0;
+    ta.scrollLeft = 0;
+    updateGutter();
+  }
+  function renderAll() { renderSide(); renderTabs(); renderEditor(); }
+
+  /* ---------- عملیات پروژه و فایل ---------- */
+  function selectProject(id) {
+    state.currentId = id;
+    var p = curProject();
+    state.currentFile = p ? firstFileName(p) : null;
+    renderAll();
+    schedulePersist();
+  }
+  function selectFile(name) {
+    state.currentFile = name;
+    renderAll();
+    schedulePersist();
+  }
+  async function newProject() {
+    var name = await dialog({ title: 'نام پروژه جدید', input: true, value: 'پروژه ' + (state.projects.length + 1) });
+    if (!name) return;
+    var p = blankProject(name);
+    state.projects.push(p);
+    selectProject(p.id);
+    closeSide();
+  }
+  async function renameProject(p) {
+    var name = await dialog({ title: 'تغییر نام پروژه', input: true, value: p.name });
+    if (!name) return;
+    p.name = name;
+    p.updated = Date.now();
+    renderAll();
+    schedulePersist();
+  }
+  async function deleteProject(p) {
+    var ok = await dialog({ title: 'حذف پروژه', text: 'پروژه «' + p.name + '» و همه فایل‌هایش حذف شود؟', okLabel: 'حذف' });
+    if (!ok) return;
+    state.deleted[p.id] = Date.now();
+    state.projects = state.projects.filter(function (x) { return x.id !== p.id; });
+    if (!state.projects.length) state.projects.push(blankProject('پروژه جدید'));
+    if (state.currentId === p.id) selectProject(state.projects[0].id);
+    else { renderAll(); schedulePersist(); }
+  }
+  async function addFile() {
+    var p = curProject();
+    if (!p) return;
+    var name = await dialog({ title: 'نام فایل جدید', text: 'مثلاً script.js یا style.css', input: true, value: '' });
+    if (!name) return;
+    name = uniqueName(p, name.replace(/^\/+/, ''));
+    p.files.push({ name: name, content: '' });
+    p.updated = Date.now();
+    selectFile(name);
+    closeSide();
+  }
+  async function renameFile(f) {
+    var p = curProject();
+    var name = await dialog({ title: 'تغییر نام فایل', input: true, value: f.name });
+    if (!name || name === f.name) return;
+    name = uniqueName(p, name.replace(/^\/+/, ''));
+    if (state.currentFile === f.name) state.currentFile = name;
+    f.name = name;
+    p.updated = Date.now();
+    renderAll();
+    schedulePersist();
+  }
+  async function deleteFile(f) {
+    var p = curProject();
+    var ok = await dialog({ title: 'حذف فایل', text: 'فایل «' + f.name + '» حذف شود؟', okLabel: 'حذف' });
+    if (!ok) return;
+    p.files = p.files.filter(function (x) { return x !== f; });
+    p.updated = Date.now();
+    if (state.currentFile === f.name) state.currentFile = firstFileName(p);
+    renderAll();
+    schedulePersist();
+  }
+
+  /* ---------- اجرا ---------- */
+  var HOOK = '<script>(function(){' +
+    'function fmt(a){return a.map(function(x){try{return typeof x==="object"&&x!==null?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")}' +
+    'function send(t,m){try{parent.postMessage({sepehr:1,type:t,text:m},"*")}catch(e){}}' +
+    '["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){send(k,fmt([].slice.call(arguments)));try{o.apply(console,arguments)}catch(e){}}});' +
+    'window.addEventListener("error",function(e){send("error",(e.message||"خطا")+(e.lineno?" (خط "+e.lineno+")":""))});' +
+    'window.addEventListener("unhandledrejection",function(e){send("error",String(e.reason))});' +
+    '})();<\/script>';
+
+  function safeScript(s) { return s.replace(/<\/script/gi, '<\\/script'); }
+  function normName(n) { return n.replace(/^\.?\//, ''); }
+
+  function buildDoc(p) {
+    var files = {};
+    p.files.forEach(function (f) { files[f.name] = f.content; });
+    var cur = curFile();
+    var isHtml = function (n) { return /\.html?$/i.test(n); };
+    var isJs = function (n) { return /\.(m?js)$/i.test(n); };
+
+    var htmlName = null, jsName = null;
+    if (cur && isHtml(cur.name)) htmlName = cur.name;
+    else if (files['index.html'] != null) htmlName = 'index.html';
+    else if (cur && isJs(cur.name)) jsName = cur.name;
+    else {
+      var h = p.files.filter(function (f) { return isHtml(f.name); })[0];
+      var j = p.files.filter(function (f) { return isJs(f.name); })[0];
+      if (h) htmlName = h.name; else if (j) jsName = j.name;
+    }
+
+    if (htmlName) {
+      var html = files[htmlName];
+      html = html.replace(/<link\b[^>]*?href=["']([^"']+)["'][^>]*>/gi, function (m, href) {
+        var n = normName(href);
+        if (files[n] != null && /\.css$/i.test(n)) return '<style>' + files[n] + '</style>';
+        return m;
+      });
+      html = html.replace(/<script\b([^>]*?)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, function (m, a, src, b) {
+        var n = normName(src);
+        if (files[n] != null) return '<script' + a + b + '>' + safeScript(files[n]) + '<\/script>';
+        return m;
+      });
+      if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, function (m) { return m + HOOK; });
+      if (/<body[^>]*>/i.test(html)) return html.replace(/<body[^>]*>/i, function (m) { return HOOK + m; });
+      return HOOK + html;
+    }
+    if (jsName) {
+      return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + HOOK +
+             '<script>' + safeScript(files[jsName]) + '<\/script></body></html>';
+    }
+    return null;
+  }
+
+  function addConsole(type, text) {
+    var c = $('#console');
+    var hint = c.querySelector('.hint');
+    if (hint) hint.remove();
+    var line = el('div', 'line ' + (type === 'error' ? 'error' : type === 'warn' ? 'warn' : ''), text);
+    c.appendChild(line);
+    c.scrollTop = c.scrollHeight;
+  }
+  function resetConsole() {
+    var c = $('#console');
+    c.innerHTML = '';
+    c.appendChild(el('div', 'line hint', 'خروجی console.log و خطاها اینجا نمایش داده می‌شود.'));
+  }
+  function run() {
+    var p = curProject();
+    if (!p) return;
+    var f = curFile();
+    if (f && /\.py$/i.test(f.name)) { toast('فعلاً فقط HTML ،CSS و JavaScript قابل اجراست.'); return; }
+    var doc = buildDoc(p);
+    if (!doc) { toast('فایل قابل اجرایی (HTML یا JS) در این پروژه نیست.'); return; }
+    persist();
+    resetConsole();
+    $('#frame').srcdoc = doc;
+    showTab('out');
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || !d.sepehr || e.source !== $('#frame').contentWindow) return;
+    addConsole(d.type, d.text);
+  });
+
+  /* ---------- دانلود و آپلود ---------- */
+  function downloadBlob(name, blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function safeFileName(s) { return (s || 'project').replace(/[\\/:*?"<>|]+/g, '_'); }
+
+  function downloadFile() {
+    var f = curFile();
+    if (!f) { toast('فایلی انتخاب نشده است.'); return; }
+    downloadBlob(f.name.split('/').pop(), new Blob([f.content], { type: 'text/plain;charset=utf-8' }));
+  }
+  async function downloadProject() {
+    var p = curProject();
+    if (!p) return;
+    if (window.JSZip) {
+      var z = new window.JSZip();
+      p.files.forEach(function (f) { z.file(f.name, f.content); });
+      var blob = await z.generateAsync({ type: 'blob' });
+      downloadBlob(safeFileName(p.name) + '.zip', blob);
+    } else {
+      var data = JSON.stringify({ sepehr: 1, project: { name: p.name, files: p.files } }, null, 2);
+      downloadBlob(safeFileName(p.name) + '.sepehr.json', new Blob([data], { type: 'application/json' }));
+      toast('ZIP در دسترس نبود؛ فایل پشتیبان JSON دانلود شد.');
+    }
+  }
+
+  function readText(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result)); };
+      r.onerror = function () { reject(r.error); };
+      r.readAsText(file);
+    });
+  }
+  async function handleUploads(fileList) {
+    var p = curProject();
+    var addedFiles = 0, addedProjects = 0, skipped = 0;
+    for (var i = 0; i < fileList.length; i++) {
+      var file = fileList[i];
+      try {
+        if (/\.zip$/i.test(file.name)) {
+          if (!window.JSZip) { skipped++; continue; }
+          var z = await window.JSZip.loadAsync(file);
+          var files = [];
+          var paths = Object.keys(z.files);
+          for (var k = 0; k < paths.length; k++) {
+            var zf = z.files[paths[k]];
+            if (zf.dir || /(^|\/)(__MACOSX|\.git)\//.test(paths[k])) continue;
+            var txt = await zf.async('string');
+            if (txt.indexOf('\u0000') >= 0) continue;
+            files.push({ name: paths[k], content: txt });
+          }
+          if (!files.length) { skipped++; continue; }
+          var np = { id: uid(), name: file.name.replace(/\.zip$/i, ''), updated: Date.now(), files: files };
+          state.projects.push(np);
+          addedProjects++;
+          continue;
+        }
+        var text = await readText(file);
+        if (text.indexOf('\u0000') >= 0) { skipped++; continue; }
+        if (/\.json$/i.test(file.name)) {
+          var parsed = null;
+          try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
+          if (parsed && parsed.sepehr && parsed.project && Array.isArray(parsed.project.files)) {
+            state.projects.push({
+              id: uid(),
+              name: String(parsed.project.name || 'پروژه واردشده'),
+              updated: Date.now(),
+              files: parsed.project.files.map(function (f) { return { name: String(f.name), content: String(f.content) }; })
+            });
+            addedProjects++;
+            continue;
+          }
+        }
+        if (!p) { skipped++; continue; }
+        var nm = uniqueName(p, file.name);
+        p.files.push({ name: nm, content: text });
+        p.updated = Date.now();
+        state.currentFile = nm;
+        addedFiles++;
+      } catch (e) { skipped++; }
+    }
+    if (addedProjects && !addedFiles) {
+      state.currentId = state.projects[state.projects.length - 1].id;
+      state.currentFile = firstFileName(curProject());
+    }
+    renderAll();
+    schedulePersist();
+    var parts = [];
+    if (addedFiles) parts.push(addedFiles + ' فایل اضافه شد');
+    if (addedProjects) parts.push(addedProjects + ' پروژه وارد شد');
+    if (skipped) parts.push(skipped + ' فایل رد شد (غیرمتنی یا نامعتبر)');
+    toast(parts.join(' • ') || 'چیزی آپلود نشد.');
+  }
+
+  /* ---------- تم و رابط ---------- */
+  function applyTheme() {
+    var r = document.documentElement;
+    if (state.theme === 'auto') r.removeAttribute('data-theme');
+    else r.setAttribute('data-theme', state.theme);
+  }
+  function toggleTheme() {
+    var dark = state.theme === 'dark' ||
+      (state.theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    state.theme = dark ? 'light' : 'dark';
+    applyTheme();
+    schedulePersist();
+  }
+  function showTab(name) {
+    document.body.setAttribute('data-tab', name);
+    $('#tabCode').classList.toggle('active', name === 'code');
+    $('#tabOut').classList.toggle('active', name === 'out');
+  }
+  function openSide() { $('#side').classList.add('open'); $('#backdrop').classList.add('show'); }
+  function closeSide() { $('#side').classList.remove('open'); $('#backdrop').classList.remove('show'); }
+  function closeMenu() { $('#menu').hidden = true; }
+
+  /* ---------- رویدادها ---------- */
+  var ta = $('#code');
+  ta.addEventListener('input', function () {
+    var f = curFile();
+    if (!f) return;
+    f.content = ta.value;
+    var p = curProject();
+    if (p) p.updated = Date.now();
+    updateGutter();
+    schedulePersist();
+  });
+  ta.addEventListener('scroll', function () { $('#gutter').scrollTop = ta.scrollTop; });
+  ta.addEventListener('keydown', function (e) {
+    var mod = e.ctrlKey || e.metaKey;
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end');
+      ta.dispatchEvent(new Event('input'));
+    } else if (e.key === 'Enter' && !mod && !e.shiftKey) {
+      var v = ta.value, s = ta.selectionStart;
+      var ls = s === 0 ? 0 : v.lastIndexOf('\n', s - 1) + 1;
+      var indent = v.slice(ls, s).match(/^\s*/)[0];
+      e.preventDefault();
+      ta.setRangeText('\n' + indent, s, ta.selectionEnd, 'end');
+      ta.dispatchEvent(new Event('input'));
+    } else if (mod && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      persist();
+    } else if (mod && e.key === 'Enter') {
+      e.preventDefault();
+      run();
+    }
+  });
+
+  $('#runBtn').onclick = run;
+  $('#newProject').onclick = newProject;
+  $('#newFile').onclick = addFile;
+  $('#menuToggleSide').onclick = openSide;
+  $('#closeSide').onclick = closeSide;
+  $('#backdrop').onclick = closeSide;
+  $('#tabCode').onclick = function () { showTab('code'); };
+  $('#tabOut').onclick = function () { showTab('out'); };
+  $('#clearConsole').onclick = resetConsole;
+  $('#moreBtn').onclick = function (e) { e.stopPropagation(); $('#menu').hidden = !$('#menu').hidden; };
+  document.addEventListener('click', function (e) {
+    if (!$('#menu').contains(e.target)) closeMenu();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); closeSide(); } });
+  $('#menu').addEventListener('click', function (e) {
+    var act = e.target.getAttribute && e.target.getAttribute('data-act');
+    if (!act) return;
+    closeMenu();
+    if (act === 'save') persist().then(function () { toast('پروژه ذخیره شد.'); });
+    if (act === 'dlfile') downloadFile();
+    if (act === 'dlproj') downloadProject();
+    if (act === 'upload') $('#fileInput').click();
+    if (act === 'theme') toggleTheme();
+    if (act === 'sync') syncNow();
+    if (act === 'lock') persist().then(function () { $('#lock').hidden = false; $('#lockInput').focus(); });
+  });
+  $('#fileInput').addEventListener('change', function (e) {
+    var list = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    if (list.length) handleUploads(list);
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) persist(); });
+
+  /* ---------- شروع ---------- */
+  async function init() {
+    resetConsole();
+    var r = await sget(KEY, true);
+    if (!r.ok) {
+      blockSave = true;
+      toast('خواندن اطلاعات ناموفق بود؛ ذخیره موقتاً متوقف شد. برنامه را دوباره باز کنید.');
+    }
+    var data = null;
+    if (r.value) { try { data = JSON.parse(r.value); } catch (e) { data = null; } }
+    if (!data && r.ok) {
+      // انتقال پروژه‌ها از نسخه قبلی برنامه
+      var old = await sget(OLD_KEY, false);
+      if (old.value) {
+        try { var o = JSON.parse(old.value); data = { projects: o.projects, deleted: {} }; } catch (e) { data = null; }
+      }
+    }
+    if (data && Array.isArray(data.projects) && data.projects.length) {
+      state.projects = data.projects;
+      state.deleted = data.deleted || {};
+    } else {
+      state.projects = [sampleProject()];
+      state.deleted = {};
+    }
+    var prefs = {};
+    var pr = await sget(PREF_KEY, false);
+    if (pr.value) { try { prefs = JSON.parse(pr.value) || {}; } catch (e) { prefs = {}; } }
+    state.theme = prefs.theme || 'auto';
+    state.currentId = prefs.currentId;
+    state.currentFile = prefs.currentFile;
+    if (!curProject()) state.currentId = state.projects[0].id;
+    if (!curFile()) state.currentFile = firstFileName(curProject());
+    applyTheme();
+    renderAll();
+    ready = true;
+    if (!r.value) persist();
+  }
+
+  function tryLogin() {
+    var input = $('#lockInput');
+    if (input.value === PASSWORD) {
+      input.value = '';
+      $('#lockErr').textContent = '';
+      $('#lock').hidden = true;
+      if (!started) { started = true; init(); } else { syncNow(); }
+    } else {
+      $('#lockErr').textContent = 'رمز اشتباه است.';
+    }
+  }
+  $('#lockBtn').onclick = tryLogin;
+  $('#lockInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
+  try { $('#lockInput').focus(); } catch (e) {}
+})();
+</script>
+</body>
+</html>
